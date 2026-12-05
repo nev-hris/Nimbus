@@ -50,13 +50,13 @@ js/
 ├── sound.js      ← music, landing sound and mute
 ├── loader.js     ← shrinks big images to a crisp in-game size
 └── utils.js      ← small helpers (colours, best score)
-1.jpg … 16.jpg    ← sky strips, from the ground upwards
+assets/
+├── sky/          ← sky strips 1.jpg … 16.jpg, from the ground upwards
+├── audio/        ← theme.mp3 (theme song) and landing.mp3 (landing sound)
+└── logo.png      ← title logo
 Character-assets/ ← the character's three poses
 PNG/Ground/       ← platform tiles
 docs/nimbus.webp  ← screenshot for this README
-logo.png          ← title logo
-theme.mp3         ← theme song
-landing.mp3       ← landing sound
 index.html        ← the page, title and game-over screens
 style.css         ← the look of the text screens
 ```

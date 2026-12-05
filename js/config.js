@@ -10,10 +10,8 @@ export const GAME_W = 400;
 // The sky strips, from the ground upwards. They are drawn flipped
 // vertically, so the TOP of 1.jpg is at the ground and the bottom of
 // 16.jpg leads back into the top of 1.jpg (the sky loops forever).
-export const SKY_IMAGES = [
-  '1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg', '7.jpg', '8.jpg',
-  '9.jpg', '10.jpg', '11.jpg', '12.jpg', '13.jpg', '14.jpg', '15.jpg', '16.jpg',
-];
+export const SKY_FOLDER = 'assets/sky/';
+export const SKY_IMAGES = Array.from({ length: 16 }, (_, i) => `${SKY_FOLDER}${i + 1}.jpg`); // 1.jpg … 16.jpg
 
 export const CHARACTER = {
   straight: 'Character-assets/straight.png',
@@ -22,11 +20,11 @@ export const CHARACTER = {
   height: 62,                               // on-screen height in game pixels
 };
 
-export const LOGO = 'logo.png';
+export const LOGO = 'assets/logo.png';
 
 export const SOUNDS = {
-  music: 'theme.mp3',
-  landing: 'landing.mp3',
+  music: 'assets/audio/theme.mp3',
+  landing: 'assets/audio/landing.mp3',
   musicVolume: 0.55,
   landingVolume: 0.7,
 };
