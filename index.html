@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0e14">
+  <title>Nimbus</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Lets every JS file write: import { Sprite } from 'pixi.js' -->
+  <script type="importmap">
+    { "imports": { "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.mjs" } }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <!-- PixiJS puts its <canvas> in here -->
+
+    <div id="hud" class="hidden">
+      <span id="score">0</span><span class="unit">m</span>
+    </div>
+
+    <button id="mute" aria-label="Sound on/off">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/>
+        <path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+        <path class="cross" d="M16 9l6 6M22 9l-6 6"/>
+      </svg>
+    </button>
+
+    <div id="title-screen" class="screen">
+      <img class="logo" src="logo.png" alt="Nimbus">
+      <p class="tap">tap to begin</p>
+      <p class="hint">hold the left or right side to drift</p>
+      <p class="best-line hidden">best <span class="best">0</span> m</p>
+    </div>
+
+    <div id="over-screen" class="screen hidden">
+      <p class="final"><span id="final">0</span> m</p>
+      <p class="best-line">best <span class="best">0</span> m</p>
+      <p class="tap">tap to fly again</p>
+    </div>
+
+    <div id="loading" class="screen"><p>…</p></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
