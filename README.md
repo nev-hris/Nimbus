@@ -16,7 +16,7 @@ A dreamy vertical jumping game for your phone. Bounce from platform to platform 
 - **Colours that follow the sky**: the character, orbs and score fade to stay visible against any background
 - **Music and sound**: a looping theme song and a landing sound, with a mute button that remembers your choice
 - **Best score** saved in your browser (localStorage), with no account needed
-- **Online leaderboard**: send your height with a name after each run and see the top 10 climbs (Supabase). Your name is remembered, and the game keeps working normally if the leaderboard is offline
+- **Online leaderboard**: post your height under a name after each run and see the top 10 climbs
 - **Sharp on every screen**: draws at your screen's real resolution, on phones and computers
 
 ## Controls
@@ -31,42 +31,24 @@ A dreamy vertical jumping game for your phone. Bounce from platform to platform 
 - [PixiJS](https://pixijs.com) 8.23 (installed from npm)
 - [TypeScript](https://www.typescriptlang.org) 7.0
 - [Vite](https://vite.dev) 8.4 (dev server and build)
-- [Supabase](https://supabase.com) (Postgres database for the leaderboard, with Row Level Security) via supabase-js 2.120
+- [Supabase](https://supabase.com) (Postgres) with supabase-js 2.120, for the leaderboard
 - HTML, CSS, custom assets
 - Deployed to GitHub Pages with GitHub Actions
 
 ## Run it locally
 
-You need [Node.js](https://nodejs.org) (version 20.19 or newer; the LTS version is fine).
-
 ```bash
-npm install     # once: downloads PixiJS, Vite and TypeScript into node_modules/
-npm run dev     # starts the game at http://localhost:5173/Nimbus/
+npm install
+npm run dev    # http://localhost:5173/Nimbus/
 ```
 
-The page reloads by itself when you save a file.
+`npm run build` creates the production site in `dist/`. Every push to `main` is deployed to GitHub Pages by GitHub Actions.
 
-- **Play on your phone:** run `npm run dev -- --host`, then open the "Network" address it prints (for example `http://192.168.1.20:5173/Nimbus/`) while both are on the same Wi‑Fi
-- **Build:** `npm run build` checks the TypeScript and writes the finished site to `dist/`; `npm run preview` plays that build
-- **Deploy:** every push to `main` is built and published to GitHub Pages automatically (see `.github/workflows/deploy.yml`)
+## Leaderboard
 
-## Leaderboard setup
+Scores are stored in a Supabase Postgres table and read and written straight from the browser with Supabase's publishable key. Row Level Security only allows reading and adding scores, and the table rejects names over 12 characters and scores outside 1–100,000 m. If Supabase can't be reached, the game plays as normal and the leaderboard shows a short message.
 
-The leaderboard needs two values from your Supabase project. Without them the game still works; the leaderboard just says it isn't connected.
-
-1. In Supabase, open **SQL Editor**, paste the contents of [`supabase/leaderboard.sql`](supabase/leaderboard.sql) and click **Run**. This creates the `scores` table, its checks and its security rules.
-2. Copy `.env.example` to a new file called `.env` and fill in:
-
-   | Variable | What it is | Where to find it |
-   | --- | --- | --- |
-   | `VITE_SUPABASE_URL` | Your project's address, e.g. `https://abcd1234.supabase.co` | Supabase project → **Connect** button at the top |
-   | `VITE_SUPABASE_PUBLISHABLE_KEY` | The public key, starting with `sb_publishable_` | Supabase project → **Connect** (or **Project Settings → API Keys**) |
-
-3. Restart `npm run dev` so Vite reads the new `.env`.
-
-`.env` is in `.gitignore`, so it never goes to GitHub. For the live site, the same two values are saved as repository secrets (**Settings → Secrets and variables → Actions**) and the GitHub Actions workflow passes them to the build.
-
-**Is it safe to put the key in browser code?** Yes, that's what the publishable key is for. It only lets visitors do what the database rules allow: read scores and add new ones. Nobody can edit or delete scores, and the database rejects names over 12 characters and scores outside 1–100,000 m. Someone could still send a made-up score directly, since there are no accounts or server-side replay checks; good enough for a portfolio game, not for prizes.
+To connect your own Supabase project, run [`supabase/leaderboard.sql`](supabase/leaderboard.sql) in the SQL Editor and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env` (see `.env.example`), or as repository secrets for the deploy workflow.
 
 ## Project structure
 
@@ -91,9 +73,9 @@ public/           ← copied as-is into the built site
 ├── character/    ← the character's three poses
 ├── tiles/        ← platform pieces, one folder per style (grass, sand, dirt, stone, snow, planet)
 └── logo.png      ← title logo
-supabase/leaderboard.sql ← database table, checks and security rules (run once in Supabase)
+supabase/leaderboard.sql ← leaderboard table, checks and security rules
 docs/nimbus.webp  ← screenshot for this README
-.env.example      ← template for your own .env (Supabase URL + publishable key)
+.env.example      ← the Supabase settings the build needs
 .github/workflows/deploy.yml ← builds and publishes to GitHub Pages on every push
 index.html        ← the page: title, game-over and leaderboard screens
 vite.config.ts    ← Vite settings (the /Nimbus/ address for GitHub Pages)
