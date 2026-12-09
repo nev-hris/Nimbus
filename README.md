@@ -32,6 +32,7 @@ A dreamy vertical jumping game for your phone. Bounce from platform to platform 
 - [TypeScript](https://www.typescriptlang.org) 7.0
 - [Vite](https://vite.dev) 8.4 (dev server and build)
 - [Supabase](https://supabase.com) (Postgres) with supabase-js 2.120, for the leaderboard
+- Adobe Creative Suite: Photoshop, Illustrator
 - HTML, CSS, custom assets
 - Deployed to GitHub Pages with GitHub Actions
 

@@ -1,7 +1,5 @@
 -- =====================================================
 --  NIMBUS — online leaderboard
---  Paste all of this into Supabase → SQL Editor → Run.
---  It's safe to run again: nothing is created twice.
 -- =====================================================
 
 
