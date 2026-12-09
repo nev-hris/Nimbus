@@ -1,0 +1,144 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #0e0e14;
+  /* stop the page from scrolling / zooming while you play */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: #fff;
+}
+
+/* The game box. Its size is set from main.ts so it keeps the game's shape. */
+#stage {
+  position: relative;
+  overflow: hidden;
+}
+
+#stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Score while playing ---------- */
+#hud {
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 34px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+#hud .unit {
+  font-size: 18px;
+  margin-left: 3px;
+  opacity: 0.7;
+}
+
+/* ---------- Title + game over screens ---------- */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  transition: opacity 0.5s;
+}
+
+#title-screen {
+  justify-content: flex-start;
+  padding-top: 26%;
+  color: #3b5c93;
+}
+
+.logo {
+  width: 72%;
+  max-width: 340px;
+  margin-bottom: 6px;
+  animation: drift 5s ease-in-out infinite;
+}
+
+/* ---------- Mute button ---------- */
+#mute {
+  position: absolute;
+  z-index: 2;
+  top: calc(14px + env(safe-area-inset-top));
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  mix-blend-mode: difference; /* stays visible on light and dark skies */
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+#mute .cross { display: none; }
+#mute.off .wave { display: none; }
+#mute.off .cross { display: block; }
+
+.tap {
+  font-size: 22px;
+  font-style: italic;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.hint,
+.best-line {
+  font-size: 16px;
+  opacity: 0.75;
+}
+
+#over-screen {
+  background: rgba(10, 8, 20, 0.35);
+  backdrop-filter: blur(3px);
+}
+
+.final {
+  font-size: 64px;
+  font-weight: 300;
+}
+
+#loading {
+  background: #0e0e14;
+  font-size: 40px;
+}
+
+.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}

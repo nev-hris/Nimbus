@@ -9,12 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,300&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-
-  <!-- Lets every JS file write: import { Sprite } from 'pixi.js' -->
-  <script type="importmap">
-    { "imports": { "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.mjs" } }
-  </script>
+  <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
   <div id="stage">
@@ -33,7 +28,7 @@
     </button>
 
     <div id="title-screen" class="screen">
-      <img class="logo" src="assets/logo.png" alt="Nimbus">
+      <img class="logo" src="/logo.png" alt="Nimbus">
       <p class="tap">tap to begin</p>
       <p class="hint">hold the left or right side to drift</p>
       <p class="best-line hidden">best <span class="best">0</span> m</p>
@@ -48,6 +43,7 @@
     <div id="loading" class="screen"><p>…</p></div>
   </div>
 
-  <script type="module" src="js/main.js"></script>
+  <!-- Vite starts the game from here (and bundles PixiJS from npm) -->
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

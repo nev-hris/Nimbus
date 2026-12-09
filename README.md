@@ -27,36 +27,51 @@ A dreamy vertical jumping game for your phone. Bounce from platform to platform 
 
 ## Built with
 
-PixiJS 8.23, JavaScript (ES modules), HTML, CSS, custom assets
+- [PixiJS](https://pixijs.com) 8.23 (installed from npm)
+- [TypeScript](https://www.typescriptlang.org) 7.0
+- [Vite](https://vite.dev) 8.4 (dev server and build)
+- HTML, CSS, custom assets
+- Deployed to GitHub Pages with GitHub Actions
 
 ## Run it locally
 
-The game loads images and sound, so it needs a small local server (opening `index.html` directly won't work).
+You need [Node.js](https://nodejs.org) (version 20.19 or newer; the LTS version is fine).
 
-1. Open the folder in [VS Code](https://code.visualstudio.com) with the **Live Server** extension
-2. Right-click `index.html` → **Open with Live Server**
-3. To play on your phone, open the same address with your computer's IP (for example `http://192.168.1.20:5500`) while both are on the same Wi‑Fi
+```bash
+npm install     # once: downloads PixiJS, Vite and TypeScript into node_modules/
+npm run dev     # starts the game at http://localhost:5173/Nimbus/
+```
+
+The page reloads by itself when you save a file.
+
+- **Play on your phone:** run `npm run dev -- --host`, then open the "Network" address it prints (for example `http://192.168.1.20:5173/Nimbus/`) while both are on the same Wi‑Fi
+- **Build:** `npm run build` checks the TypeScript and writes the finished site to `dist/`; `npm run preview` plays that build
+- **Deploy:** every push to `main` is built and published to GitHub Pages automatically (see `.github/workflows/deploy.yml`)
 
 ## Project structure
 
 ```
-js/
-├── config.js     ← every number worth tweaking (speeds, difficulty, sky colours, platform styles)
-├── main.js       ← starts the game: loading, input, camera and the game loop
-├── sky.js        ← the looping sky gradient and its colours
-├── player.js     ← the character: jumping, squash & stretch, poses, twirl
-├── platforms.js  ← platforms and light orbs
-├── effects.js    ← splashes, falling pieces and after-images
-├── sound.js      ← music, landing sound and mute
-├── loader.js     ← shrinks big images to a crisp in-game size
-└── utils.js      ← small helpers (colours, best score)
-assets/
+src/
+├── config.ts     ← every number worth tweaking (speeds, difficulty, sky colours, platform styles)
+├── main.ts       ← starts the game: loading, input, camera and the game loop
+├── sky.ts        ← the looping sky gradient and its colours
+├── player.ts     ← the character: jumping, squash & stretch, poses, twirl
+├── platforms.ts  ← platforms and light orbs
+├── effects.ts    ← splashes, falling pieces and after-images
+├── sound.ts      ← music, landing sound and mute
+├── loader.ts     ← shrinks big images to a crisp in-game size
+├── utils.ts      ← small helpers (colours, best score)
+└── style.css     ← the look of the text screens
+public/           ← copied as-is into the built site
 ├── sky/          ← sky strips 1.jpg … 16.jpg, from the ground upwards
 ├── audio/        ← theme.mp3 (theme song) and landing.mp3 (landing sound)
+├── character/    ← the character's three poses
+├── tiles/        ← platform pieces, one folder per style (grass, sand, dirt, stone, snow, planet)
 └── logo.png      ← title logo
-Character-assets/ ← the character's three poses
-PNG/Ground/       ← platform tiles
 docs/nimbus.webp  ← screenshot for this README
+.github/workflows/deploy.yml ← builds and publishes to GitHub Pages on every push
 index.html        ← the page, title and game-over screens
-style.css         ← the look of the text screens
+vite.config.ts    ← Vite settings (the /Nimbus/ address for GitHub Pages)
+tsconfig.json     ← TypeScript settings
+package.json      ← packages and the npm run commands
 ```

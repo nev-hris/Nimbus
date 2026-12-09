@@ -1,0 +1,9 @@
+# Installed packages (npm install puts them back)
+node_modules/
+
+# Built game (GitHub Actions builds it for you)
+dist/
+
+# Windows / Mac junk files
+Thumbs.db
+.DS_Store
