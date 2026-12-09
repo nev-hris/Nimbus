@@ -7,3 +7,8 @@ dist/
 # Windows / Mac junk files
 Thumbs.db
 .DS_Store
+
+# Your Supabase settings (copy .env.example to .env and fill it in)
+.env
+.env.*
+!.env.example

@@ -9,6 +9,7 @@ import { Sky } from './sky';
 import { Player } from './player';
 import { Platforms, type Platform, type TileSet } from './platforms';
 import { Effects } from './effects';
+import { prepareSubmit, isBoardOpen, closeBoard } from './leaderboard-ui';
 
 // ---------- Screen size ----------
 // Width is always GAME_W. Height follows the phone's shape
@@ -122,6 +123,7 @@ function showBest() {
 }
 
 function startGame() {
+  (document.activeElement as HTMLElement | null)?.blur(); // close the phone keyboard if it's open
   startAudio();
   reset();
   state = 'play';
@@ -135,6 +137,7 @@ function gameOver() {
   if (metres > best) { best = metres; saveBest(best); }
   ui.final.textContent = String(metres);
   showBest();
+  prepareSubmit(metres); // get the "send your score" form ready
   ui.hud.classList.add('hidden');
   // tiny delay so a panicked tap doesn't instantly restart
   setTimeout(() => ui.over.classList.remove('hidden'), 350);
@@ -162,6 +165,7 @@ function steerDirection() {
 }
 
 window.addEventListener('pointerdown', (e) => {
+  if (isBoardOpen()) return; // the leaderboard is in front: ignore the game
   if (state === 'title') { startGame(); return; }
   if (state === 'over') {
     if (!ui.over.classList.contains('hidden')) startGame();
@@ -177,6 +181,15 @@ window.addEventListener('pointerup', release);
 window.addEventListener('pointercancel', release);
 
 window.addEventListener('keydown', (e) => {
+  // Typing a name: every key belongs to the text box (Enter sends the form)
+  if (e.target instanceof HTMLInputElement) return;
+  // Enter/Space on a leaderboard button: let the button handle it
+  if (e.target instanceof HTMLElement && e.target.closest('.ui') && (e.key === 'Enter' || e.key === ' ')) return;
+  // Leaderboard open: Escape closes it, other keys are ignored
+  if (isBoardOpen()) {
+    if (e.key === 'Escape') closeBoard();
+    return;
+  }
   if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
   if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
   if (e.key === 'm') ui.mute.classList.toggle('off', toggleMute());

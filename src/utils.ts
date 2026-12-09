@@ -51,3 +51,11 @@ export function loadBest(): number {
 export function saveBest(value: number): void {
   try { localStorage.setItem('nimbus-best', String(value)); } catch { /* ignore */ }
 }
+
+// The name typed for the leaderboard last time, so players don't retype it.
+export function loadName(): string {
+  try { return localStorage.getItem('nimbus-name') ?? ''; } catch { return ''; }
+}
+export function saveName(name: string): void {
+  try { localStorage.setItem('nimbus-name', name); } catch { /* ignore */ }
+}

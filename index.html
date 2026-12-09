@@ -32,12 +32,33 @@
       <p class="tap">tap to begin</p>
       <p class="hint">hold the left or right side to drift</p>
       <p class="best-line hidden">best <span class="best">0</span> m</p>
+      <button type="button" class="link-btn ui" data-open-board>leaderboard</button>
     </div>
 
     <div id="over-screen" class="screen hidden">
       <p class="final"><span id="final">0</span> m</p>
       <p class="best-line">best <span class="best">0</span> m</p>
+
+      <!-- Send this run's height to the online leaderboard -->
+      <form id="submit-form" class="submit-form ui" autocomplete="off">
+        <input id="name-input" name="name" type="text" maxlength="12" placeholder="your name"
+               aria-label="Your name" enterkeyhint="send" spellcheck="false" autocapitalize="words">
+        <button type="submit" id="submit-button">send</button>
+      </form>
+      <p id="submit-status" class="status" aria-live="polite"></p>
+
+      <button type="button" class="link-btn ui" data-open-board>leaderboard</button>
       <p class="tap">tap to fly again</p>
+    </div>
+
+    <!-- The top-10 list. Filled in by src/leaderboard-ui.ts -->
+    <div id="board-screen" class="screen ui hidden" role="dialog" aria-label="Leaderboard">
+      <div class="board">
+        <h2>highest climbs</h2>
+        <ol id="board-list"></ol>
+        <p id="board-status" class="status" aria-live="polite"></p>
+        <button type="button" id="board-close" class="link-btn">back</button>
+      </div>
     </div>
 
     <div id="loading" class="screen"><p>…</p></div>

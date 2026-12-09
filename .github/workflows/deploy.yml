@@ -41,6 +41,11 @@ jobs:
 
       - name: Build the game
         run: npm run build   # type-checks, then writes the finished site to dist/
+        env:
+          # Leaderboard settings, from Settings → Secrets and variables → Actions.
+          # Vite puts them into the game's code while building (like a .env file).
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
       - name: Set up Pages
         uses: actions/configure-pages@v6

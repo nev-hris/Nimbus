@@ -126,3 +126,12 @@ export const ORB_CHANCE = 0.05;     // chance per platform
 
 // 10 game pixels = 1 metre on the score
 export const PIXELS_PER_METRE = 10;
+
+// ---------- Online leaderboard ----------
+// The database has the same name limit (see supabase/leaderboard.sql),
+// so change both if you change it here.
+export const LEADERBOARD = {
+  nameMaxLength: 12,  // characters
+  topCount: 10,       // how many scores the leaderboard shows
+  timeoutMs: 8000,    // give up on a slow connection after this long
+};

@@ -142,3 +142,127 @@ body {
   0%, 100% { opacity: 0.45; }
   50%      { opacity: 1; }
 }
+
+/* ---------- Leaderboard: buttons and the name form ---------- */
+
+/* Text-style button, e.g. "leaderboard" and "back" */
+.link-btn {
+  font: inherit;
+  font-size: 18px;
+  font-style: italic;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 10px 16px;           /* a comfortable finger-sized target */
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  opacity: 0.85;
+}
+.link-btn:hover { opacity: 1; }
+
+.submit-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.submit-form input,
+.submit-form button {
+  font-family: inherit;
+  font-size: 18px;              /* 16px or more stops iPhones zooming in */
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+
+.submit-form input {
+  width: 9.5em;
+  text-align: center;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  outline: none;
+  /* the page turns text selection off; typing needs it back on */
+  user-select: text;
+  -webkit-user-select: text;
+}
+.submit-form input::placeholder { color: rgba(255, 255, 255, 0.6); font-style: italic; }
+.submit-form input:focus { border-color: #fff; background: rgba(255, 255, 255, 0.22); }
+
+.submit-form button {
+  color: #2c4f8f;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  cursor: pointer;
+}
+
+.submit-form :disabled { opacity: 0.5; cursor: default; }
+
+/* Small messages: "sending…", "sent ✦", "out of reach right now" ... */
+.status {
+  min-height: 1.3em;            /* keeps the layout still when a message appears */
+  max-width: 82%;
+  font-size: 15px;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.gone { display: none; }
+
+/* ---------- Leaderboard screen ---------- */
+#board-screen {
+  z-index: 3;                   /* in front of everything, even the mute button */
+  background: rgba(10, 8, 20, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.board {
+  width: min(86%, 330px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.board h2 {
+  font-size: 34px;
+  font-weight: 300;
+  font-style: italic;
+  margin-bottom: 8px;
+}
+
+#board-list {
+  list-style: none;
+  width: 100%;
+}
+
+/* while the leaderboard is open, fade out the text screens behind it */
+#stage.board-open #title-screen,
+#stage.board-open #over-screen {
+  opacity: 0;
+}
+
+/* one row: rank · name · height */
+#board-list li {
+  display: grid;
+  grid-template-columns: 1.8em 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 19px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+#board-list li:last-child { border-bottom: none; }
+
+#board-list .rank { font-style: italic; opacity: 0.6; }
+#board-list .name { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#board-list .height { font-variant-numeric: tabular-nums; }
+
+/* your own score glows softly */
+#board-list li.me {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  border-bottom-color: transparent;
+}
