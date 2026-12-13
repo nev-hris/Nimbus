@@ -1,12 +1,16 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import {
-  CHARACTER, GAME_W, GRAVITY, JUMP_SPEED, BOOST_SPEED, MAX_FALL_SPEED,
+  CHARACTER, LEAN, GAME_W, GRAVITY, JUMP_SPEED, BOOST_SPEED, MAX_FALL_SPEED,
   FLOAT_RANGE, FLOAT_GRAVITY, MOVE_SPEED, MOVE_SMOOTHING, COLOR_EASE,
 } from './config';
 import { clamp, lerpColor } from './utils';
 
-// The character's three drawings
-export type Pose = 'straight' | 'left' | 'right';
+// The character's five drawings
+export type Pose = 'left' | 'halfLeft' | 'straight' | 'halfRight' | 'right';
+
+// The drawings in order, from leaning fully left to fully right.
+// lean = -2 is 'left', 0 is 'straight', 2 is 'right'.
+const POSES: Pose[] = ['left', 'halfLeft', 'straight', 'halfRight', 'right'];
 
 // The little cloaked figure.
 export class Player {
@@ -15,6 +19,8 @@ export class Player {
   body = new Container(); // squash, stretch and lean happen here
   sprite: Sprite;
   pose: Pose = 'straight';
+  lean = 0;        // -2 … 2, which drawing is showing (see POSES)
+  poseTimer = 0;   // time left before the drawing may change again
   color = 0xffffff;
 
   // Position and speed (set properly in reset)
@@ -49,6 +55,28 @@ export class Player {
     this.squashVel = 0;
     this.spin = 0;
     this.boosting = false;
+    this.setLean(0);
+  }
+
+  // Shows the drawing for `lean` (-2 … 2)
+  setLean(lean: number): void {
+    this.lean = lean;
+    this.pose = POSES[lean + 2];
+    this.sprite.texture = this.textures[this.pose];
+  }
+
+  // How far the character should lean for the current speed (-2 … 2).
+  // Uses the start/end speeds from LEAN so the pose holds steady.
+  wantedLean(): number {
+    const speed = Math.abs(this.vx);
+    const dir = Math.sign(this.vx);
+    // only count the current lean if it's in the same direction we're moving
+    const now = Math.sign(this.lean) === dir ? Math.abs(this.lean) : 0;
+
+    let amount = 0;
+    if (speed > LEAN.fullStart || (now === 2 && speed > LEAN.fullEnd)) amount = 2;
+    else if (speed > LEAN.halfStart || (now >= 1 && speed > LEAN.halfEnd)) amount = 1;
+    return amount * dir;
   }
 
   // Called when landing on a platform
@@ -88,16 +116,14 @@ export class Player {
   }
 
   animate(dt: number): void {
-    // --- Which pose? Moving left = lean-left drawing, etc.
-    // (a lean starts at a decent speed but only ends once you've really
-    //  slowed down, so quick taps don't flicker between drawings)
-    let wanted = this.pose;
-    if (this.vx < -110) wanted = 'left';
-    else if (this.vx > 110) wanted = 'right';
-    else if (Math.abs(this.vx) < 45) wanted = 'straight';
-    if (wanted !== this.pose) {
-      this.pose = wanted;
-      this.sprite.texture = this.textures[wanted];
+    // --- Which pose? The faster you move sideways, the more you lean.
+    // The drawing moves ONE step at a time (left → half-left → straight → ...),
+    // so turning around plays every in-between drawing like a little animation.
+    this.poseTimer -= dt;
+    const wanted = this.wantedLean();
+    if (wanted !== this.lean && this.poseTimer <= 0) {
+      this.setLean(this.lean + Math.sign(wanted - this.lean));
+      this.poseTimer = LEAN.hold;
     }
 
     // --- Squash & stretch: a little spring. Rising fast = stretched.

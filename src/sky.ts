@@ -1,6 +1,6 @@
 import { Container, Sprite, Texture } from 'pixi.js';
-import { GAME_W, SKY_SPEED, ZONES, INK_CONTRAST, TILE_MIX_START, type ThemeName } from './config';
-import { lerpColor, ensureContrast } from './utils';
+import { GAME_W, SKY_SPEED, ZONES, INK_CONTRAST, TILE_MIX_START, INK_MIX_START, type ThemeName } from './config';
+import { clamp, lerpColor, ensureContrast } from './utils';
 
 const ROWS = 64; // how many colour samples we keep per sky strip
 
@@ -61,20 +61,37 @@ export class Sky {
   inkAt(screenY: number): number {
     const { i, next, t } = this.locate(screenY);
     const behind = this.samples[i][Math.min(ROWS - 1, Math.floor(t * ROWS))];
-    const ink = lerpColor(ZONES[i].ink, ZONES[next].ink, t);
+    // hold this strip's colour, then fade into the next one near the end
+    const fade = clamp((t - INK_MIX_START) / (1 - INK_MIX_START), 0, 1);
+    const ink = lerpColor(ZONES[i].ink, ZONES[next].ink, fade);
     return ensureContrast(ink, behind, INK_CONTRAST);
   }
 
   // Platform style for a new platform at world height `worldY`.
   // We guess where the sky will be when that platform reaches the middle
   // of the screen, so the style matches the sky you'll see it against.
-  // Towards the end of a strip, the next style is mixed in more and more.
+  // Towards the end of a strip the next style gets more and more likely,
+  // and once it has appeared it stays (no flicking back and forth).
+  private switchedStrip = -1;   // strip that has already changed to the next style
+  private lastY = Infinity;     // height of the last platform asked about
+
   tilesFor(worldY: number): ThemeName {
+    // platforms are made from the ground up, so a lower one means a new run
+    if (worldY > this.lastY) this.switchedStrip = -1;
+    this.lastY = worldY;
+
     const cameraY = worldY - this.gameH / 2;         // camera then
     const scroll = -cameraY * SKY_SPEED;             // sky then
     const { i, next, t } = this.locate(worldY - cameraY, scroll);
-    const mix = (t - TILE_MIX_START) / (1 - TILE_MIX_START);
-    return Math.random() < mix ? ZONES[next].tiles : ZONES[i].tiles;
+    if (this.switchedStrip === i) return ZONES[next].tiles;
+
+    const start = ZONES[i].tileMixStart ?? TILE_MIX_START;
+    const mix = (t - start) / (1 - start);
+    if (Math.random() < mix) {
+      this.switchedStrip = i;
+      return ZONES[next].tiles;
+    }
+    return ZONES[i].tiles;
   }
 }
 

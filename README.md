@@ -10,10 +10,10 @@ A dreamy vertical jumping game for your phone. Bounce from platform to platform 
 
 - **Endless climb**: the character bounces on its own, you steer left and right, and the edges of the screen wrap around
 - **A sky that changes as you rise**: a hand-painted gradient loops from day to sunset, night, starry nebula and dawn
-- **Platforms that match the sky**: grass, sand, stone, snow and alien planet tiles, blending into each other between sky bands
+- **Platforms that match the sky**: grass, sand, stone, snow and purple planet tiles, blending into each other between sky bands
 - **Gets harder as you go**: wider gaps, narrower platforms, sliding platforms and see-through platforms that break after one bounce
 - **Light orbs**: launch you high into the air with a twirl
-- **Colours that follow the sky**: the character, orbs and score fade to stay visible against any background
+- **Colors that follow the sky**: the character, orbs and score fade to stay visible against any background
 - **Music and sound**: a looping theme song and a landing sound, with a mute button that remembers your choice
 - **Best score** saved in your browser (localStorage), with no account needed
 - **Online leaderboard**: post your height under a name after each run and see the top 10 climbs

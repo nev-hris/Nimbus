@@ -68,9 +68,11 @@ const skyTex: Record<string, Texture> = await Assets.load(SKY_IMAGES);
 // Character: shrunk once from your big exports to the exact size it shows
 // on this screen (+ a little room for stretching), so it stays crisp.
 const charSize = Math.ceil(CHARACTER.height * pixelRatio().ratio * 1.15);
-const [straight, left, right] = await Promise.all([
+const [straight, halfLeft, left, halfRight, right] = await Promise.all([
   loadResized(CHARACTER.straight, charSize),
+  loadResized(CHARACTER.halfLeft, charSize),
   loadResized(CHARACTER.left, charSize),
+  loadResized(CHARACTER.halfRight, charSize),
   loadResized(CHARACTER.right, charSize),
 ]);
 
@@ -93,7 +95,7 @@ const sky = new Sky(SKY_IMAGES.map((path) => skyTex[path]), GAME_H);
 const world = new Container(); // everything that scrolls with the camera
 const platforms = new Platforms(tiles, (worldY) => sky.tilesFor(worldY));
 const effects = new Effects();
-const player = new Player({ straight, left, right });
+const player = new Player({ straight, halfLeft, left, halfRight, right });
 
 app.stage.addChild(sky.view, world);
 world.addChild(platforms.view, effects.view, player.view);
