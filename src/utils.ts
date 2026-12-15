@@ -52,6 +52,14 @@ export function saveBest(value: number): void {
   try { localStorage.setItem('nimbus-best', String(value)); } catch { /* ignore */ }
 }
 
+// Whether the player has already steered both ways, so we can skip the hint.
+export function loadSteerLearned(): boolean {
+  try { return localStorage.getItem('nimbus-steer-learned') === '1'; } catch { return false; }
+}
+export function saveSteerLearned(): void {
+  try { localStorage.setItem('nimbus-steer-learned', '1'); } catch { /* ignore */ }
+}
+
 // The name typed for the leaderboard last time, so players don't retype it.
 export function loadName(): string {
   try { return localStorage.getItem('nimbus-name') ?? ''; } catch { return ''; }

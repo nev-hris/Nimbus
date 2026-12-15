@@ -1,8 +1,9 @@
 import { Application, Assets, Container, Texture } from 'pixi.js';
 import {
-  GAME_W, SKY_IMAGES, CHARACTER, PIXELS_PER_METRE, TILE_FOLDER, THEMES, type ThemeName,
+  GAME_W, SKY_IMAGES, CHARACTER, PIXELS_PER_METRE, TILE_FOLDER, THEMES, STEER_HINT_HOLD,
+  type ThemeName,
 } from './config';
-import { clamp, toCss, loadBest, saveBest } from './utils';
+import { clamp, toCss, loadBest, saveBest, loadSteerLearned, saveSteerLearned } from './utils';
 import { loadResized } from './loader';
 import { startAudio, playLanding, toggleMute, isMuted } from './sound';
 import { Sky } from './sky';
@@ -24,6 +25,9 @@ const stage = byId('stage');
 const ui = {
   hud: byId('hud'),
   score: byId('score'),
+  steer: byId('steer-hint'),
+  steerLeft: byId('steer-left'),
+  steerRight: byId('steer-right'),
   title: byId('title-screen'),
   over: byId('over-screen'),
   final: byId('final'),
@@ -132,6 +136,7 @@ function startGame() {
   ui.title.classList.add('hidden');
   ui.over.classList.add('hidden');
   ui.hud.classList.remove('hidden');
+  ui.steer.classList.toggle('hidden', !steerHintOn);
 }
 
 function gameOver() {
@@ -141,6 +146,7 @@ function gameOver() {
   showBest();
   prepareSubmit(metres); // get the "send your score" form ready
   ui.hud.classList.add('hidden');
+  ui.steer.classList.add('hidden');
   // tiny delay so a panicked tap doesn't instantly restart
   setTimeout(() => ui.over.classList.remove('hidden'), 350);
 }
@@ -164,6 +170,27 @@ function steerDirection() {
   const middle = stage.getBoundingClientRect().left + stage.clientWidth / 2;
   for (const x of touches.values()) d += x < middle ? -1 : 1;
   return clamp(d, -1, 1);
+}
+
+// ---------- Steering hint ----------
+// Faint "hold" arrows on each half of the screen. Touch screens only, and
+// only until the player has held both sides once.
+let steerHintOn = matchMedia('(pointer: coarse)').matches && !loadSteerLearned();
+const heldFor = { left: 0, right: 0 }; // seconds each side has been held so far
+
+function updateSteerHint(dt: number, direction: number) {
+  if (!steerHintOn) return;
+  if (direction < 0) heldFor.left += dt;
+  if (direction > 0) heldFor.right += dt;
+
+  const leftDone = heldFor.left >= STEER_HINT_HOLD;
+  const rightDone = heldFor.right >= STEER_HINT_HOLD;
+  ui.steerLeft.classList.toggle('done', leftDone);
+  ui.steerRight.classList.toggle('done', rightDone);
+  if (leftDone && rightDone) {
+    steerHintOn = false;
+    saveSteerLearned();
+  }
 }
 
 window.addEventListener('pointerdown', (e) => {
@@ -221,7 +248,9 @@ function land(platform: Platform) {
 // dt = seconds since the last frame
 function update(dt: number) {
   if (state === 'play') {
-    player.update(dt, steerDirection());
+    const direction = steerDirection();
+    player.update(dt, direction);
+    updateSteerHint(dt, direction);
 
     const landed = platforms.checkLanding(player);
     if (landed) land(landed);
@@ -264,6 +293,7 @@ function update(dt: number) {
   // colours ease towards the sky instead of switching at once
   player.updateColor(inkAt(player.y - 30), dt);
   ui.hud.style.color = toCss(player.color);
+  ui.steer.style.color = toCss(player.color);
 }
 
 reset();

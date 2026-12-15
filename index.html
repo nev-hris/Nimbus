@@ -22,6 +22,12 @@
       <span id="score">0</span><span class="unit">m</span>
     </div>
 
+    <!-- Shown on phones until the player has steered both ways (see main.ts) -->
+    <div id="steer-hint" class="hidden" aria-hidden="true">
+      <div id="steer-left"><span class="arrow">‹</span>hold</div>
+      <div id="steer-right"><span class="arrow">›</span>hold</div>
+    </div>
+
     <button id="mute" aria-label="Sound on/off">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/>
@@ -33,7 +39,7 @@
     <div id="title-screen" class="screen">
       <img class="logo" src="/logo.png" alt="Nimbus">
       <p class="tap">tap to begin</p>
-      <p class="hint">hold the left or right side to drift</p>
+      <p class="hint">hold the left or right side of the screen to drift</p>
       <p class="best-line hidden">best <span class="best">0</span> m</p>
       <button type="button" class="link-btn ui" data-open-board>leaderboard</button>
     </div>

@@ -135,6 +135,7 @@ export const FLOAT_GRAVITY = 0.5; // gravity multiplier while floating
 // ---------- Steering ----------
 export const MOVE_SPEED = 340; // top sideways speed
 export const MOVE_SMOOTHING = 9; // higher = snappier, lower = more drifty
+export const STEER_HINT_HOLD = 0.3; // seconds you hold a side before its hint fades away
 
 // ---------- Platforms ----------
 export const GAP_EASY = 70; // vertical space between platforms at the start
