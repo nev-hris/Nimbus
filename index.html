@@ -22,10 +22,11 @@
       <span id="score">0</span><span class="unit">m</span>
     </div>
 
-    <!-- Shown on phones until the player has steered both ways (see main.ts) -->
+    <!-- Shown until the player has steered both ways (see main.ts).
+         .touch-only / .keys-only pick the right words for the device (see style.css) -->
     <div id="steer-hint" class="hidden" aria-hidden="true">
-      <div id="steer-left"><span class="arrow">‹</span>hold</div>
-      <div id="steer-right"><span class="arrow">›</span>hold</div>
+      <div id="steer-left"><span class="arrow">‹</span><span class="touch-only">hold</span><span class="keys-only">← or A</span></div>
+      <div id="steer-right"><span class="arrow">›</span><span class="touch-only">hold</span><span class="keys-only">→ or D</span></div>
     </div>
 
     <button id="mute" aria-label="Sound on/off">
@@ -39,7 +40,8 @@
     <div id="title-screen" class="screen">
       <img class="logo" src="/logo.png" alt="Nimbus">
       <p class="tap">tap to begin</p>
-      <p class="hint">hold the left or right side of the screen to drift</p>
+      <p class="hint touch-only">hold the left or right side of the screen to drift</p>
+      <p class="hint keys-only">hold ← → or A D to drift</p>
       <p class="best-line hidden">best <span class="best">0</span> m</p>
       <button type="button" class="link-btn ui" data-open-board>leaderboard</button>
     </div>

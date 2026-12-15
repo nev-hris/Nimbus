@@ -173,10 +173,10 @@ function steerDirection() {
 }
 
 // ---------- Steering hint ----------
-// Faint "hold" arrows on each half of the screen. Touch screens only, and
-// only until the player has held both sides once.
-let steerHintOn = matchMedia('(pointer: coarse)').matches && !loadSteerLearned();
-const heldFor = { left: 0, right: 0 }; // seconds each side has been held so far
+// Faint arrows on each half of the screen, until the player has steered
+// both ways once. Phones say "hold", computers show the keys.
+let steerHintOn = !loadSteerLearned();
+const heldFor = { left: 0, right: 0 }; // seconds the player has steered each way so far
 
 function updateSteerHint(dt: number, direction: number) {
   if (!steerHintOn) return;
@@ -219,14 +219,16 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeBoard();
     return;
   }
-  if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
-  if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
-  if (e.key === 'm') ui.mute.classList.toggle('off', toggleMute());
+  const letter = e.key.toLowerCase(); // so Caps Lock and Shift don't matter
+  if (e.key === 'ArrowLeft' || letter === 'a') keys.left = true;
+  if (e.key === 'ArrowRight' || letter === 'd') keys.right = true;
+  if (letter === 'm') ui.mute.classList.toggle('off', toggleMute());
   if ((e.key === ' ' || e.key === 'Enter') && state !== 'play') startGame();
 });
 window.addEventListener('keyup', (e) => {
-  if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
-  if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+  const letter = e.key.toLowerCase();
+  if (e.key === 'ArrowLeft' || letter === 'a') keys.left = false;
+  if (e.key === 'ArrowRight' || letter === 'd') keys.right = false;
 });
 
 // ---------- The loop: runs every frame ----------

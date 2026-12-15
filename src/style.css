@@ -53,7 +53,7 @@ body {
   opacity: 0.7;
 }
 
-/* ---------- "Hold left / right" hint while playing ---------- */
+/* ---------- Steering hint while playing ---------- */
 #steer-hint {
   position: absolute;
   inset: 0;
@@ -83,6 +83,14 @@ body {
 }
 
 #steer-hint .done { opacity: 0; }
+
+/* Words that depend on the device: touch screens vs mouse + keyboard */
+.touch-only { display: none; }
+
+@media (pointer: coarse) {
+  .touch-only { display: block; }
+  .keys-only { display: none; }
+}
 
 /* ---------- Title + game over screens ---------- */
 .screen {
