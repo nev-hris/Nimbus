@@ -120,6 +120,7 @@ export const INKS = [
   { from: 3.07, ink: 0xc3ccd8 }, // pale grey while the blue turns to gold (slate would vanish here)
   { from: 3.33, ink: 0x5c6874 }, // cool grey on the gold and first orange (matches the stone)
   { from: 4.55, ink: 0x4a2c17 }, // dark brown on orange (matches the dirt)
+  { from: 4.85, ink: 0x4c1a12 }, // redder brown once the orange turns red
   { from: 5.36, ink: 0xffffff }, // white as the red darkens, all through the night and dawn
   { from: 11.7, ink: 0x8a1b23 }, // warm red-burgundy on the first rose
   { from: 12.66, ink: 0x5c0f17 }, // the same warm red, darker, for the bright red sky
