@@ -293,7 +293,9 @@ function update(dt: number) {
   sky.update(-cameraY);
 
   // colours ease towards the sky instead of switching at once
-  player.updateColor(inkAt(player.y - 30), dt);
+  // (measured mid-screen, so bouncing past a switch doesn't flick it back and forth)
+  player.updateColor(inkAt(cameraY + GAME_H / 2), dt);
+  player.updateGlow(sky.glowsAt(GAME_H / 2), dt);
   ui.hud.style.color = toCss(player.color);
   ui.steer.style.color = toCss(player.color);
 }

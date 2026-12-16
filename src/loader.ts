@@ -25,6 +25,31 @@ export async function loadResized(
   return Texture.from(drawTo(source, finalW, height));
 }
 
+// Makes a blurred white copy of a drawing: the light around the character.
+// It's blurred once here, so it costs nothing extra while playing.
+// `blur` is in the picture's own pixels, and so is the empty border around it.
+export function makeGlow(texture: Texture, blur: number): Texture {
+  const source = texture.source.resource as HTMLCanvasElement;
+  const border = glowBorder(blur);
+  const canvas = document.createElement("canvas");
+  canvas.width = source.width + border * 2;
+  canvas.height = source.height + border * 2;
+  const ctx = canvas.getContext("2d")!;
+
+  // Draw the picture outside the canvas, so only its blurred shadow shows
+  const away = canvas.width * 2;
+  ctx.shadowColor = "#ffffff";
+  ctx.shadowOffsetX = away;
+  for (const size of [blur, blur * 0.4]) {
+    ctx.shadowBlur = size; // a wide soft light, then a brighter one close by
+    ctx.drawImage(source, border - away, border);
+  }
+  return Texture.from(canvas);
+}
+
+// Room around the drawing, so the light isn't cut off at the edges
+export const glowBorder = (blur: number) => Math.ceil(blur * 1.2);
+
 // Draws `source` onto a new canvas of size w × h and returns that canvas
 function drawTo(
   source: CanvasImageSource,

@@ -80,45 +80,65 @@ export type ThemeName = keyof typeof THEMES;
 // One entry in ZONES below
 export interface Zone {
   tiles: ThemeName; // platform style in front of this sky strip
-  ink: number; // colour as 0xRRGGBB
   tileMixStart?: number; // optional: overrides TILE_MIX_START for this strip
 }
 
 // ---------- One entry per sky strip, in the same order ----------
 // `tiles` = which platform style appears in front of that strip.
-// `ink`   = colour of the character, orbs and score.
 // Near the end of a strip platforms start mixing in the next style,
-// and colours blend smoothly, so nothing switches all at once.
+// so nothing switches all at once.
 export const ZONES: Zone[] = [
-  { tiles: "snow", ink: 0x2c4f8f }, // 1  pale haze → day blue (soft start)
-  { tiles: "grass", ink: 0xffffff }, // 2  blue
-  { tiles: "stone", ink: 0x5c6874, tileMixStart: 0.85 }, // 3  deep blue → gold (cool grey to match the stone; stone lasts longer)
-  { tiles: "dirt", ink: 0x4a2c17 }, // 4  orange (dark brown character)
-  { tiles: "dirt", ink: 0x4a2c17 }, // 5  red → night (starts brown so all of 4 stays brown)
-  { tiles: "planet", ink: 0xffffff }, // 6  stars
-  { tiles: "planet", ink: 0xffffff }, // 7  nebula
-  { tiles: "planet", ink: 0xffffff }, // 8  black
-  { tiles: "planet", ink: 0xffffff }, // 9  black → indigo
-  { tiles: "snow", ink: 0xffffff }, // 10 indigo
-  { tiles: "snow", ink: 0xffffff }, // 11 violet → rose
-  { tiles: "snow", ink: 0xffffff }, // 12 rose → red
-  { tiles: "snow", ink: 0xffffff }, // 13 red → pink
-  { tiles: "sand", ink: 0x7a1f3a }, // 14 pink → white
-  { tiles: "snow", ink: 0x3a5f8f }, // 15 white → light blue
-  { tiles: "snow", ink: 0x2c4f8f }, // 16 light blue → white
+  { tiles: "snow" }, // 1  pale haze → day blue
+  { tiles: "grass" }, // 2  blue
+  { tiles: "stone", tileMixStart: 0.85 }, // 3  deep blue → gold (stone lasts longer)
+  { tiles: "stone", tileMixStart: 0.46 }, // 4  gold → orange (stone until it's properly orange, then dirt)
+  { tiles: "dirt" }, // 5  red → night
+  { tiles: "planet" }, // 6  stars
+  { tiles: "planet" }, // 7  nebula
+  { tiles: "planet" }, // 8  black
+  { tiles: "planet" }, // 9  black → indigo
+  { tiles: "snow" }, // 10 indigo
+  { tiles: "snow" }, // 11 violet → rose
+  { tiles: "snow" }, // 12 rose → red
+  { tiles: "snow" }, // 13 red → pink
+  { tiles: "sand" }, // 14 pink → white
+  { tiles: "snow" }, // 15 white → light blue
+  { tiles: "snow" }, // 16 light blue → white
 ];
 
 // How far into a strip (0..1) the next platform style can start appearing
 // (once it appears, it stays)
 export const TILE_MIX_START = 0.6;
 
-// How far into a strip (0..1) the ink colour starts fading into the next
-// strip's colour. Before this it holds the strip's own colour.
-export const INK_MIX_START = 0.8;
+// ---------- Ink: colour of the character, orbs and score ----------
+// `from` = where in the sky this colour starts: the strip number, then how
+// far into it. So 3.41 means 41% of the way through strip 3.
+// Move a switch by changing its number. Keep the list in order.
+export const INKS = [
+  { from: 1, ink: 0x2c4f8f }, // dark blue on the pale haze
+  { from: 1.87, ink: 0xffffff }, // white on the blue
+  { from: 3.07, ink: 0xc3ccd8 }, // pale grey while the blue turns to gold (slate would vanish here)
+  { from: 3.33, ink: 0x5c6874 }, // cool grey on the gold and first orange (matches the stone)
+  { from: 4.55, ink: 0x4a2c17 }, // dark brown on orange (matches the dirt)
+  { from: 5.36, ink: 0xffffff }, // white as the red darkens, all through the night and dawn
+  { from: 11.7, ink: 0x8a1b23 }, // warm red-burgundy on the first rose
+  { from: 12.66, ink: 0x5c0f17 }, // the same warm red, darker, for the bright red sky
+  { from: 13.7, ink: 0x7a1f3a }, // burgundy on light pink, until it turns white (starts with the sand)
+  { from: 14.9, ink: 0x3a5f8f }, // soft blue on white
+  { from: 15.9, ink: 0x2c4f8f }, // dark blue again, leading back into strip 1
+];
 
-// If the ink colour is too close to the sky, it's made lighter/darker
-// until it reaches this contrast (1 = invisible, 21 = black on white).
-export const INK_CONTRAST = 3;
+// A soft light around the character in the black sky after the galaxy.
+// `from` and `to` work like `from` in INKS.
+export const GLOW = {
+  from: 8.2,
+  to: 9.25,
+  color: 0xb98cff, // lilac, like the galaxy and the planet platforms
+  size: 16, // how far the light reaches, in game pixels
+  strength: 0.9, // 0 = off, 1 = brightest
+  ease: 1.2, // how quickly it fades in and out. Lower = slower
+};
+
 // How quickly colours follow the sky. Lower = slower, softer changes.
 export const COLOR_EASE = 2.5;
 

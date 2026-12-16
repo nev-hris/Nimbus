@@ -1,8 +1,5 @@
 import { Container, Sprite, Texture } from 'pixi.js';
-import { GAME_W, SKY_SPEED, ZONES, INK_CONTRAST, TILE_MIX_START, INK_MIX_START, type ThemeName } from './config';
-import { clamp, lerpColor, ensureContrast } from './utils';
-
-const ROWS = 64; // how many colour samples we keep per sky strip
+import { GAME_W, SKY_SPEED, ZONES, INKS, GLOW, TILE_MIX_START, type ThemeName } from './config';
 
 // The sky: the gradient strips stacked on top of each other, looping forever.
 export class Sky {
@@ -12,7 +9,6 @@ export class Sky {
   stripH: number;     // height of one strip on screen
   loopH: number;      // height of all strips together
   strips: Sprite[];
-  samples: number[][]; // for each strip: its average colour, row by row
 
   constructor(textures: Texture[], gameH: number) {
     this.gameH = gameH;
@@ -29,8 +25,6 @@ export class Sky {
       this.view.addChild(s);
       return s;
     });
-
-    this.samples = textures.map(sampleColumn);
   }
 
   // cameraHeight = how far the camera has climbed (positive = up)
@@ -57,14 +51,24 @@ export class Sky {
     return { i, next: (i + 1) % n, t: pos - Math.floor(pos) };
   }
 
-  // Ink colour (character, orbs, score) for the sky behind a point on screen
+  // Ink colour (character, orbs, score) at a point on screen.
+  // It switches right at each `from` in INKS; the character and orbs then
+  // fade to the new colour on their own (see COLOR_EASE).
   inkAt(screenY: number): number {
-    const { i, next, t } = this.locate(screenY);
-    const behind = this.samples[i][Math.min(ROWS - 1, Math.floor(t * ROWS))];
-    // hold this strip's colour, then fade into the next one near the end
-    const fade = clamp((t - INK_MIX_START) / (1 - INK_MIX_START), 0, 1);
-    const ink = lerpColor(ZONES[i].ink, ZONES[next].ink, fade);
-    return ensureContrast(ink, behind, INK_CONTRAST);
+    const place = this.placeAt(screenY);
+    return INKS.filter((entry) => entry.from <= place).at(-1)!.ink;
+  }
+
+  // Should the character glow at this point on screen? (see GLOW)
+  glowsAt(screenY: number): boolean {
+    const place = this.placeAt(screenY);
+    return place >= GLOW.from && place < GLOW.to;
+  }
+
+  // Strip number and how far into it, as one number: 3.41 = 41% into strip 3
+  private placeAt(screenY: number): number {
+    const { i, t } = this.locate(screenY);
+    return i + 1 + t;
   }
 
   // Platform style for a new platform at world height `worldY`.
@@ -93,26 +97,4 @@ export class Sky {
     }
     return ZONES[i].tiles;
   }
-}
-
-// Average colour of each horizontal band of an image, from its top
-// (= the bottom in game, because the strips are flipped) to its bottom.
-function sampleColumn(texture: Texture): number[] {
-  const canvas = document.createElement('canvas');
-  canvas.width = 8;
-  canvas.height = ROWS;
-  const ctx = canvas.getContext('2d')!;
-  ctx.drawImage(texture.source.resource as CanvasImageSource, 0, 0, 8, ROWS); // shrinking = averaging
-  const data = ctx.getImageData(0, 0, 8, ROWS).data;
-
-  const colors: number[] = [];
-  for (let y = 0; y < ROWS; y++) {
-    let r = 0, g = 0, b = 0;
-    for (let x = 0; x < 8; x++) {
-      const k = (y * 8 + x) * 4;
-      r += data[k]; g += data[k + 1]; b += data[k + 2];
-    }
-    colors.push((Math.round(r / 8) << 16) | (Math.round(g / 8) << 8) | Math.round(b / 8));
-  }
-  return colors;
 }

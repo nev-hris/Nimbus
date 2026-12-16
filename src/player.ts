@@ -1,9 +1,10 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import {
   CHARACTER, LEAN, GAME_W, GRAVITY, JUMP_SPEED, BOOST_SPEED, MAX_FALL_SPEED,
-  FLOAT_RANGE, FLOAT_GRAVITY, MOVE_SPEED, MOVE_SMOOTHING, COLOR_EASE,
+  FLOAT_RANGE, FLOAT_GRAVITY, MOVE_SPEED, MOVE_SMOOTHING, COLOR_EASE, GLOW,
 } from './config';
-import { clamp, lerpColor } from './utils';
+import { clamp, lerp, lerpColor } from './utils';
+import { makeGlow, glowBorder } from './loader';
 
 // The character's five drawings
 export type Pose = 'left' | 'halfLeft' | 'straight' | 'halfRight' | 'right';
@@ -15,8 +16,10 @@ const POSES: Pose[] = ['left', 'halfLeft', 'straight', 'halfRight', 'right'];
 // The little cloaked figure.
 export class Player {
   textures: Record<Pose, Texture>;
+  glows = {} as Record<Pose, Texture>; // a blurred copy of each drawing
   view = new Container();
   body = new Container(); // squash, stretch and lean happen here
+  glow: Sprite; // the light behind the character (see GLOW in config.ts)
   sprite: Sprite;
   pose: Pose = 'straight';
   lean = 0;        // -2 … 2, which drawing is showing (see POSES)
@@ -38,6 +41,16 @@ export class Player {
     this.textures = textures;
     this.view.addChild(this.body);
 
+    const { height } = textures.straight;
+    const blur = GLOW.size * (height / CHARACTER.height); // game pixels -> drawing pixels
+    const border = glowBorder(blur);
+    for (const pose of POSES) this.glows[pose] = makeGlow(textures[pose], blur);
+    this.glow = new Sprite(this.glows.straight);
+    this.glow.anchor.set(0.5, (height + border) / (height + border * 2)); // between the feet too
+    this.glow.tint = GLOW.color;
+    this.glow.blendMode = 'add'; // adds light instead of painting over
+    this.body.addChild(this.glow);
+
     this.sprite = new Sprite(textures.straight);
     this.sprite.anchor.set(0.5, 1); // x,y = between the feet
     this.body.addChild(this.sprite);
@@ -55,6 +68,7 @@ export class Player {
     this.squashVel = 0;
     this.spin = 0;
     this.boosting = false;
+    this.glow.alpha = 0;
     this.setLean(0);
   }
 
@@ -63,6 +77,7 @@ export class Player {
     this.lean = lean;
     this.pose = POSES[lean + 2];
     this.sprite.texture = this.textures[this.pose];
+    this.glow.texture = this.glows[this.pose];
   }
 
   // How far the character should lean for the current speed (-2 … 2).
@@ -157,5 +172,12 @@ export class Player {
     const k = instant ? 1 : 1 - Math.exp(-COLOR_EASE * dt);
     this.color = lerpColor(this.color, target, k);
     this.sprite.tint = this.color;
+  }
+
+  // Fade the light in or out
+  updateGlow(on: boolean, dt: number): void {
+    const k = 1 - Math.exp(-GLOW.ease * dt);
+    this.glow.alpha = lerp(this.glow.alpha, on ? GLOW.strength : 0, k);
+    this.glow.visible = this.glow.alpha > 0.005; // skip drawing it when it's off
   }
 }
